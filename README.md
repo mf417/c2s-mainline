@@ -52,6 +52,32 @@ docs/
   recovered config once the 3 missing config symbols are dropped
   (see `docs/gap-analysis.md`).
 
+## Patches applied on top of ver7.4-rc1
+
+`patches/` (all verified to apply cleanly on the pristine snapshot):
+
+| Patch | Content |
+|---|---|
+| `0000` | `arch/arm64/boot/dts/exynos/exynos990-c2s.dts` (recovered working DTB decompiled) |
+| `0001` | `Makefile`: `exynos990-c2s.dtb` target |
+| `0002` | `ufs-exynos.c`: Exynos990 shareability macros, pre/post_link, drvdata, of_match (from branch `ufs`) |
+| `0003` | `phy-exynos990-ufs.c` new file, adapted to current `samsung_ufs_phy_cfg_table` API |
+| `0004` | `phy-samsung-ufs.c`: `samsung,exynos990-ufs-phy` match |
+| `0005` | `phy-samsung-ufs.h`: `PWR_DESC_G4`/`PWR_MODE_HS_G4_*`, `exynos990_ufs_phy` extern |
+| `0006` | `drivers/phy/samsung/Makefile`: build `phy-exynos990-ufs.o` |
+| `0007` | `s6sy761_core.c`: include `linux/of.h`, input name `s6sy79a` for s6sy79a/s6sy79ac |
+| `0008` | `s6sy761_i2c.c`: `samsung,s6sy79a` / `samsung,s6sy79ac` compatibles |
+
+Still to write: `exynos-acpm-devfreq`, `sec-thermistor`, `max77705-muic` (typec)
+— see `docs/gap-analysis.md`.
+
+## GitHub
+
+Local git repo with `origin = https://github.com/mf417/c2s-mainline.git`.
+GitHub rejects account passwords for API/git-over-HTTPS; use
+`GH_TOKEN=<PAT> sh scripts/push_github.sh` (repo scope) or `gh auth login`,
+or push over SSH after adding `~/.ssh/id_rsa.pub` to the account.
+
 ## Build (dtb / Image)
 
 ```sh

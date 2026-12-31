@@ -5,6 +5,31 @@ c2s DTB recovered from `artifacts/boot-c2s-mainline.img`).
 Current source: `linux/` = Sota4Ever/sexynos990-mainline branch `ver7.4-rc1`
 (tip `f98c77e7a07a`, 2026-12-17) + our `exynos990-c2s.dts`.
 
+## 0. Status of ports (2026-12-31)
+
+Done in this tree (patches under `patches/`):
+
+* `0000`/`0001`: `exynos990-c2s.dts` (recovered working DTB decompiled) + dtb target.
+* `0002`: `scsi: ufs: exynos: add Exynos990 support` — `UFS_EXYNOS990_*_SHARABLE`,
+  `exynos990_ufs_pre_link()`, `exynos990_ufs_post_link()`, `exynos990_ufs_drvs`,
+  of_match `samsung,exynos990-ufs` (taken from branch `ufs`, adapted to current tree).
+* `0003`-`0006`: `phy: samsung-ufs` — new `phy-exynos990-ufs.c` ported to the current
+  `samsung_ufs_phy_cfg_table` API (branch `ufs` used the older pointer-array API),
+  added `PWR_DESC_G4`/`PWR_MODE_HS_G4_*` macros, `exynos990_ufs_phy` declaration,
+  of_match `samsung,exynos990-ufs-phy`, Makefile entry.
+* `0007`/`0008`: `s6sy761` touchscreen supports `samsung,s6sy79a`/`s6sy79ac`
+  (i2c of_match + input device name "s6sy79a", matching the working-kernel dmesg).
+
+Verified: `ufs-exynos.o`, `phy-exynos990-ufs.o`, `phy-samsung-ufs.o` compile clean
+against the recovered config; full `Image` + `dtbs` rebuilt (see README).
+
+Still missing (not available on any public branch; need to be written/adapted):
+`CONFIG_ARM_EXYNOS_ACPM_DEVFREQ`, `CONFIG_SENSORS_SEC_THERMISTOR`,
+`CONFIG_TYPEC_MAX77705_MUIC`.
+
+Not needed: `samsung,exynos990-pmu-intr-gen`, `samsung,exynos990-dtzpc` and other
+inert DT nodes had no driver in the working kernel either (no trace in its dmesg).
+
 ## 1. Kernel config delta (`olddefconfig` drops 3 real symbols)
 
 Comparing `artifacts/config-9397a7287f31` with `make olddefconfig` output on the current

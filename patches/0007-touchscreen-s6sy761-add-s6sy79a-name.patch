@@ -2,7 +2,15 @@ Subject: Input: s6sy761 - set input name for s6sy79a
 
 --- a/drivers/input/touchscreen/s6sy761_core.c
 +++ b/drivers/input/touchscreen/s6sy761_core.c
-@@ -432,7 +432,11 @@
+@@ -14,6 +14,7 @@
+ #include <linux/irq.h>
+ #include <linux/module.h>
+ #include <linux/mutex.h>
++#include <linux/of.h>
+ #include <linux/pm_runtime.h>
+ #include <linux/regulator/consumer.h>
+ 
+@@ -432,7 +433,11 @@
  	if (!sdata->input)
  		return -ENOMEM;
  

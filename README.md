@@ -23,6 +23,8 @@ artifacts/
   c2s.dtb / c2s.dts            recovered working device tree (decompiled from boot image)
   config-9397a7287f31          recovered kernel config (IKCONFIG)
   logs-2026-12-08/             dmesg, journal, regulator summary, cmd from the last boot
+  boot-c2s-new.img             rebuilt 2026-12-31: new Image (gcc 14.2, +UFS/PHY/s6sy79a
+                               patches) + same pmOS ramdisk + recovered c2s DTB
   CHECKSUMS.sha256
 scripts/
   bootimg.py                   unpack/repack Android boot v2 image (verified roundtrip)

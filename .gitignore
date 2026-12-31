@@ -8,3 +8,4 @@ artifacts/ramdisk-*.img
 build.log
 artifacts/c2s.dts
 artifacts/c2s.dtb
+artifacts/boot-c2s-new.img

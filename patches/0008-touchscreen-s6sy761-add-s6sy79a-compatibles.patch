@@ -1,0 +1,13 @@
+Subject: Input: s6sy761 - add samsung,s6sy79a compatibles
+
+--- a/drivers/input/touchscreen/s6sy761_i2c.c
++++ b/drivers/input/touchscreen/s6sy761_i2c.c
+@@ -81,6 +81,8 @@
+ 
+ static const struct of_device_id s6sy761_of_match[] = {
+ 	{ .compatible = "samsung,s6sy761", },
++	{ .compatible = "samsung,s6sy79a", },
++	{ .compatible = "samsung,s6sy79ac", },
+ 	{ }
+ };
+ MODULE_DEVICE_TABLE(of, s6sy761_of_match);

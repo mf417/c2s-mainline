@@ -1,0 +1,77 @@
+# Gap analysis: current public tree vs last working kernel (2026-12-08)
+
+Baseline: working kernel `Linux 7.4.0-rc1-g9397a7287f31-dirty` (kernel Image + config +
+c2s DTB recovered from `artifacts/boot-c2s-mainline.img`).
+Current source: `linux/` = Sota4Ever/sexynos990-mainline branch `ver7.4-rc1`
+(tip `f98c77e7a07a`, 2026-12-17) + our `exynos990-c2s.dts`.
+
+## 1. Kernel config delta (`olddefconfig` drops 3 real symbols)
+
+Comparing `artifacts/config-9397a7287f31` with `make olddefconfig` output on the current
+tree, only the following non-compiler symbols disappear (i.e. the Kconfig entries do not
+exist in the current tree):
+
+| Symbol in working config | Meaning | Status in current tree |
+|---|---|---|
+| `CONFIG_ARM_EXYNOS_ACPM_DEVFREQ=y` | ACPM devfreq (MIF/INT DVFS) | Kconfig + driver absent on all public branches |
+| `CONFIG_SENSORS_SEC_THERMISTOR=y` | `samsung,sec-thermistor` hwmon | absent on all public branches |
+| `CONFIG_TYPEC_MAX77705_MUIC=y` | max77705 MUIC typec driver | absent on all public branches |
+
+Other diffs are toolchain detection (clang→gcc) or arch options (COMPAT_VDSO,
+RANDSTRUCT, PAHOLE_VERSION) — not real gaps.
+
+## 2. Drivers present in the working kernel but missing on the current tip
+
+Checked by compatible string in `drivers/`, `sound/`, bindings and dts:
+
+| Function | Compatible / file | Where available |
+|---|---|---|
+| UFS host for Exynos 990 | `samsung,exynos990-ufs` in `drivers/ufs/host/ufs-exynos.c` (`exynos990_ufs_drvs`, pre/post_link, ~250 lines) | branch `ufs` |
+| UFS PHY for Exynos 990 | `drivers/phy/samsung/phy-exynos990-ufs.c` (`samsung,exynos990-ufs-phy`) + Kconfig/Makefile | branches `ufs`, `gpu`, `cpus`, `power-domain` |
+| Touchscreen s6sy79a | `drivers/input/touchscreen/s6sy761*` — working kernel logs `s6sy79a`, DT compat `samsung,s6sy79ac`, `samsung,s6sy79a` | upstream driver only has `samsung,s6sy761`; patch needed |
+| pmu-intr-gen | `samsung,exynos990-pmu-intr-gen` in DT | not found in tree (check branch `apm`) |
+| dtzpc | `samsung,exynos990-dtzpc` in DT | not found in tree |
+| max77705 MUIC (typec) | DT `maxim,max77705-muic`; working dmesg `max77705-muic 1-0025` | absent (config symbol dropped) |
+| sec-thermistor | DT `samsung,sec-thermistor` ×6 | absent |
+| ACPM devfreq | working dmesg/cpufreq + `devfreq-18500000.gpu` | absent |
+
+Everything else the working kernel used is already in the current tree:
+pinctrl, clk-exynos990 CMUs, ACPM firmware/clk/cpufreq/tmu, S2MPS19/S2MPS22 MFD +
+regulator + RTC, max77705 MFD/charger/hwmon/leds, max17042, s6sy761 core,
+exynos-usi (via exynos850-usi compat), i2c-exynos5 (hsi2c), samsung_tty/uart,
+spi-s3c64xx, exynos-adc, s3c-rtc, exynos-mailbox (exynos850-mbox), dwmmc-exynos,
+exynos5-usbdrd PHY + dwc3, panfrost (Mali-G77 + exynos990 compatible), exynos-pm-domains,
+exynos-ppmu devfreq, watchdog, mct timer, exynos chipid.
+
+## 3. Clock-ID compatibility warning
+
+The recovered `c2s.dts` is decompiled from the 2026-12-08 DTB, so its clock IDs
+(`<phandle clock_id>` cells) are raw numbers from the header of that build.
+`ver7.4-rc1` received further `clk-exynos990` commits on 2026-12-11..14
+("add remaining macros", "add more support clocks", "add missing clkout0/1 registers",
+etc.). Before trusting a newly built kernel with this DTB (or a DTB built from this
+DTS), verify the numeric IDs still map to the same enum values in
+`include/dt-bindings/clock/samsung,exynos990.h`, or rewrite the DTS to use the macros
+(the clean-DTS refactor step).
+
+## 4. DTS source form
+
+`exynos990-c2s.dts` in the tree is the flat decompiled tree (6309 lines, numeric
+phandles, `phandle = <0x..>` properties, standalone — it does not include
+`exynos990.dtsi`). It compiles and reproduces the working DTB byte-for-byte, so it is a
+valid build/experiment baseline, but the maintainable form needs to be reconstructed:
+take `exynos990.dtsi` from the branch that matches the driver set (the 6.17-rc7 branches
+`ufs`/`gpu`/`hsi2c` have the richer 2200-line SoC dtsi) or extend the current 420-line
+one with the nodes present in the recovered DTB, then write `exynos990-c2s.dts` in
+upstream style with c2s-only values from the recovered tree.
+
+## 5. Known functional issues from the last boot log
+
+- UFS: one `ufshcd_err_handler` cycle at 1.708 s (`saved_err=0x4`, `saved_uic_err=0x40`),
+  recovers and finishes operational at ~1.97 s. Worth fixing in the UFS host driver.
+- `exynos-clkout` probe fails with -EINVAL (DT node issue).
+- `max77705-charger: Failed to locate of_node` once (deferred probe ordering, later OK).
+- No DSI panel driver (simple-framebuffer only), no audio, WiFi/BT, modem, camera.
+- pmOS initramfs line "Initramfs unpacking failed: invalid magic at start of
+  compressed archive" but pmOS stage 1/2 still ran (kernel's own initramfs parser
+  refusing zstd, pmOS initrd handled by bootloader/rootfs path) — likely harmless.

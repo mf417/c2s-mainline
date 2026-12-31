@@ -1,0 +1,78 @@
+ regulator                      use open bypass  opmode voltage current     min     max
+---------------------------------------------------------------------------------------
+ regulator-dummy                  1    0      0 unknown     0mV     0mA     0mV     0mV 
+ dummy_reg                        3    2      0 unknown     0mV     0mA     0mV     0mV 
+    soc@0:usb@10e00000-vdd10      1                                 0mA     0mV     0mV
+    soc@0:usb@10e00000-vdd33      1                                 0mA     0mV     0mV
+ ufs-vcc                          1    1      0 unknown     0mV     0mA     0mV     0mV 
+    13100000.ufs-vcc              1                                 0mA     0mV     0mV
+ vdd_ddi_1p8                      1    0      0 unknown  1800mV     0mA  1500mV  2000mV 
+ vdd_tsp_1p8                      1    1      0 unknown  1800mV     0mA  1800mV  1800mV 
+    2-0048-vdd                    1                                 0mA     0mV     0mV
+ vdd_tsp_3p0                      1    1      0 unknown  3000mV     0mA  3000mV  3000mV 
+    2-0048-avdd                   1                                 0mA     0mV     0mV
+ vdd_ddi_3p0                      1    0      0 unknown  3000mV     0mA  2700mV  3775mV 
+ vdd_ddr_1p8                      1    0      0 unknown  1800mV     0mA   850mV  2100mV 
+ chgin-otg                        0    1      0 unknown  5000mV     0mA     0mV     0mV 
+    1-0025-vbus                   0                                 0mA     0mV     0mV
+ vdd_g3d_m                        2    1      0 unknown   750mV     0mA   450mV   950mV 
+    18500000.gpu-shadercores      1                                 0mA     0mV     0mV
+ vdd_npu_m                        1    0      0 unknown   750mV     0mA   450mV   950mV 
+ vdd075_alive                     1    0      0 unknown   750mV     0mA   700mV   950mV 
+ vddq1833_mmc2_card               1    1      0 unknown  1800mV     0mA  1800mV  2950mV 
+    132e0000.mmc-vqmmc            1                                 0mA  1800mV  1950mV
+ vdd_cpucl0_lit_m                 1    0      0 unknown  1000mV     0mA   450mV  1300mV 
+ ldo3m                            1    0      0 unknown   850mV     0mA   700mV  1100mV 
+ vdd1_mem                         2    1      0 unknown  1800mV     0mA  1600mV  1950mV 
+    15c40000.adc-vdd              1                                 0mA     0mV     0mV
+ avdd085_mipi_csi                 0    0      0 unknown   850mV     0mA   850mV   850mV 
+ avdd18_mipi_csi                  0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ ldo4m                            1    0      0 unknown  1800mV     0mA  1600mV  1950mV 
+ vdd_g3d                          2    1      0 unknown   600mV     0mA   450mV   950mV 
+    18500000.gpu-mali             1                                 0mA     0mV     0mV
+ vdd_cam_m                        1    0      0 unknown   750mV     0mA   450mV  1100mV 
+ vdd_npu                          1    0      0 unknown   531mV     0mA   450mV  1100mV 
+ vdd_int_m                        1    0      0 unknown   750mV     0mA   450mV   950mV 
+ ldo7m                            0    0      0 unknown   750mV     0mA     0mV     0mV 
+ vdd_cpucl0_lit                   1    0      0 unknown   800mV     0mA   450mV  1300mV 
+ ldo8m                            0    0      0 unknown   750mV     0mA     0mV     0mV 
+ buck4s                           1    0      0 unknown  1050mV     0mA   900mV  1300mV 
+ ldo9m                            1    0      0 unknown  1200mV     0mA   700mV  1300mV 
+ ldo10m                           1    1      0 unknown   850mV     0mA   700mV  1100mV 
+    10c00000.phy-avdd085          1                                 0mA     0mV     0mV
+ ldo11m                           1    1      0 unknown  1800mV     0mA  1600mV  1950mV 
+    10c00000.phy-avdd18           1                                 0mA     0mV     0mV
+ avdd33_usb20                     1    1      0 unknown  3000mV     0mA  1800mV  3350mV 
+    10c00000.phy-avdd33           1                                 0mA     0mV     0mV
+ vdd_main_micbias                 0    0      0 unknown  1800mV     0mA  1800mV  3350mV 
+ ldo14m                           0    0      0 unknown  1800mV     0mA  1800mV  3350mV 
+ vdd_tflash_ufs                   1    1      0 unknown  2950mV     0mA  2950mV  2950mV 
+    132e0000.mmc-vmmc             1                                 0mA  2900mV  3000mV
+ vdd_2p8                          1    0      0 unknown  2800mV     0mA  2500mV  3300mV 
+ vdd_uwb_rf                       1    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ vdd_ldo18_unused                 1    0      0 unknown   900mV     0mA   700mV  1300mV 
+ vdd_btp                          0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ vdd_telecam_af_ois_vm            0    0      0 unknown  2800mV     0mA  2800mV  2800mV 
+ vdd_mcu                          0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ vdd_nfc                          0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ ldo23m                           0    0      0 unknown  1050mV     0mA     0mV     0mV 
+ vdd_grip                         1    0      0 unknown  3300mV     0mA  3300mV  3300mV 
+ vdd_uwb                          1    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ vdd_flicker                      0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ vdd_spen                         1    1      0 unknown  3200mV     0mA  3200mV  3200mV 
+    3-0056-vdd                    1                                 0mA     0mV     0mV
+ vdd_secure_nvm                   0    0      0 unknown  1800mV     0mA  1800mV  1800mV 
+ ldo29m                           0    0      0 unknown  2800mV     0mA     0mV     0mV 
+ buck1m                           1    0      0 unknown   706mV     0mA   450mV  1100mV 
+ vdd_cpucl2_big                   1    0      0 unknown   787mV     0mA   450mV  1300mV 
+ vdd_int                          1    0      0 unknown   681mV     0mA   450mV  1300mV 
+ buck4m                           0    0      0 unknown   750mV     0mA     0mV     0mV 
+ vdd_cam                          1    0      0 unknown   600mV     0mA   450mV  1100mV 
+ vdd_cpucl1_mid                   1    0      0 unknown   968mV     0mA   450mV  1100mV 
+ vdd_cpucl2_big_m                 1    0      0 unknown  1000mV     0mA   450mV  1300mV 
+ vddq_mem                         1    0      0 unknown   500mV     0mA   450mV   950mV 
+ vdd_lldo1                        1    0      0 unknown   850mV     0mA   800mV  1300mV 
+ vdd_lldo2                        1    0      0 unknown   950mV     0mA   800mV  1300mV 
+ vdd_lldo3                        1    0      0 unknown  1350mV     0mA  1100mV  1500mV 
+ vdd_mldo                         1    0      0 unknown  2000mV     0mA  1750mV  2150mV 
+ vdd_hldo                         1    0      0 unknown  3400mV     0mA  2600mV  5787mV 

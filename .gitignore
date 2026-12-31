@@ -1,0 +1,10 @@
+linux/
+toolchain/
+sexynos990-ver7.4-rc1.tar.gz
+artifacts/boot-c2s-mainline.img
+artifacts/boot-unpacked/
+artifacts/kernel-*.Image
+artifacts/ramdisk-*.img
+build.log
+artifacts/c2s.dts
+artifacts/c2s.dtb

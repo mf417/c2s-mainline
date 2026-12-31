@@ -1,0 +1,105 @@
+# c2s-mainline — Samsung Galaxy Note 20 Ultra (Exynos 990) mainline Linux
+
+Working project directory for continuing mainline-Linux-on-c2s work after the
+original developer (Sota4Ever / Denzeel Oliva) stopped.
+
+Target device: **Samsung Galaxy Note 20 Ultra 5G / 4G** (`c2s` / `c2slte`,
+SM-N985F / SM-N986B), SoC Exynos 990 (`samsung,exynos990`).
+
+## Layout
+
+```
+linux/                  Linux 7.4.0-rc1 tree from Sota4Ever/sexynos990-mainline
+                        branch ver7.4-rc1 (tarball snapshot), .config = recovered
+                        working config, plus arch/arm64/boot/dts/exynos/exynos990-c2s.dts
+toolchain/              gcc-aarch64-linux-gnu 14.2 extracted locally from Debian
+                        packages (no root needed): use scripts/env.sh
+sexynos990-ver7.4-rc1.tar.gz   original snapshot (264 MB, can be removed later)
+artifacts/
+  boot-c2s-mainline.img        last working boot image (built 2026-12-08, dev)
+  boot-unpacked/               unpacked kernel / ramdisk / dtb / header.json / id
+  kernel-9397a7287f31.Image    working mainline Image (7.4.0-rc1-g9397a7287f31-dirty)
+  ramdisk-9397a7287f31.img     pmOS initramfs (zstd cpio)
+  c2s.dtb / c2s.dts            recovered working device tree (decompiled from boot image)
+  config-9397a7287f31          recovered kernel config (IKCONFIG)
+  logs-2026-12-08/             dmesg, journal, regulator summary, cmd from the last boot
+  CHECKSUMS.sha256
+scripts/
+  bootimg.py                   unpack/repack Android boot v2 image (verified roundtrip)
+  env.sh                       toolchain environment
+docs/
+  repo-audit.md                review of the upstream repo, branches, what is/isn't supported
+  recovered-from-bootimg.md    what was recovered from the last working boot image
+  gap-analysis.md              delta between current source branch and working kernel
+  boot-chain-and-flash.md      how the phone is booted/flashed (from previous notes)
+```
+
+## State summary
+
+* `Sota4Ever/sexynos990-mainline` @ `ver7.4-rc1` is a mainline 7.4-rc1 tree with
+  WIP Exynos 990 driver work and upstream DTS for `c1s` (Note 20 5G), `r8s`
+  (S20 FE), `x1s`/`x1slte` (S20). There is **no c2s DTS** on any public branch,
+  and the commit that produced the last working kernel
+  (`7.4.0-rc1-g9397a7287f31-dirty`, 2026-12-08) is no longer reachable on GitHub
+  (force-pushed away; not in the 3 forks).
+* The working boot image has been unpacked and the **full c2s DTB (107 KB,
+  6309-line decompiled DTS) and the exact kernel config recovered** from it.
+  Recompiling `artifacts/c2s.dts` with `dtc` reproduces `artifacts/c2s.dtb`
+  byte-for-byte (md5 `ce7b1f0d7bafd3f6d6f2925efbdb94b6`).
+* `exynos990-c2s.dts` has been added to the tree + `Makefile`; `make dtbs`
+  builds it successfully with the recovered config.
+* Kernel Image from the current `ver7.4-rc1` tree also compiles with the
+  recovered config once the 3 missing config symbols are dropped
+  (see `docs/gap-analysis.md`).
+
+## Build (dtb / Image)
+
+```sh
+cd linux
+. ../scripts/env.sh
+make olddefconfig            # config = recovered working config (needs re-copy to reset)
+make -j8 dtbs                # builds arch/arm64/boot/dts/exynos/exynos990-c2s.dtb
+make -j8 Image               # ~12 min on 8 cores
+```
+
+Fresh-tree setup:
+
+```sh
+cd linux && . ../scripts/env.sh
+cp ../artifacts/config-9397a7287f31 .config
+make olddefconfig && make -j8 dtbs Image
+```
+
+## Repack boot image with the working kernel + a new DTB
+
+The phone boots via LK3RD (`lk3rd-c2s.img`, flashed on the boot partition with
+`fastboot` after enabling mainline quirks). The boot image is Android boot v2:
+kernel (arm64 raw Image) + ramdisk (zstd cpio) + dtb section.
+
+```sh
+# artifacts/boot-unpacked already contains kernel, ramdisk, dtb, header.json, id
+cp linux/arch/arm64/boot/dts/exynos/exynos990-c2s.dtb artifacts/boot-unpacked/dtb
+python3 scripts/bootimg.py pack artifacts/boot-unpacked /tmp/boot-c2s-new.img
+# verify, then flash (see docs/boot-chain-and-flash.md)
+```
+
+`scripts/bootimg.py unpack`/`pack` was verified to reproduce the original
+`boot-c2s-mainline.img` byte-identically (md5 `353d8a88b2884187ce418d75b4c8f027`).
+
+## Next steps
+
+1. **DTS experiments without kernel rebuild**: repack boot image with modified
+   `c2s.dts` (e.g. enable/disable nodes, regulator tweaks, add missing
+   peripherals) using the working kernel from `artifacts/`.
+2. **Source rebuild equivalence**: current tree lacks a few pieces the working
+   kernel had: exynos990 UFS host+PHY data (available in branch `ufs`:
+   `drivers/ufs/host/ufs-exynos.c`, `drivers/phy/samsung/phy-exynos990-ufs.c`),
+   `exynos-acpm-devfreq`, `sec-thermistor`, `max77705-muic` typec driver, and
+   `s6sy79a` touchscreen support (see `docs/gap-analysis.md`). Port/cherry-pick
+   them, then verify clock-ID numbering of `samsung,exynos990.h` matches the
+   recovered DTB (recovered DTS uses numeric phandles/IDs from the Dec-8 build).
+3. **Clean up c2s DTS** into upstream style: split SoC nodes into the repo's
+   `exynos990.dtsi`, board nodes in `exynos990-c2s.dts` (currently the
+   decompiled flat tree is standalone and numeric-phandle based).
+4. Work through remaining functionality (panel/DSI, WiFi/BT, audio, modem,
+   camera, etc. — everything not listed as working in the 2026-12-08 logs).

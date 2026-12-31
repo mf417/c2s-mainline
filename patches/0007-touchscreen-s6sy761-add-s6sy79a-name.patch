@@ -1,0 +1,17 @@
+Subject: Input: s6sy761 - set input name for s6sy79a
+
+--- a/drivers/input/touchscreen/s6sy761_core.c
++++ b/drivers/input/touchscreen/s6sy761_core.c
+@@ -432,7 +432,11 @@
+ 	if (!sdata->input)
+ 		return -ENOMEM;
+ 
+-	sdata->input->name = S6SY761_DEV_NAME;
++	if (of_device_is_compatible(dev->of_node, "samsung,s6sy79a") ||
++	    of_device_is_compatible(dev->of_node, "samsung,s6sy79ac"))
++		sdata->input->name = "s6sy79a";
++	else
++		sdata->input->name = S6SY761_DEV_NAME;
+ 	sdata->input->id.bustype = bus_ops->bustype;
+ 	sdata->input->open = s6sy761_input_open;
+ 	sdata->input->close = s6sy761_input_close;

@@ -1,0 +1,14 @@
+Subject: phy: samsung-ufs: add exynos990-ufs-phy compatible
+
+--- a/drivers/phy/samsung/phy-samsung-ufs.c
++++ b/drivers/phy/samsung/phy-samsung-ufs.c
+@@ -345,6 +345,9 @@
+ 		.compatible = "samsung,exynos7-ufs-phy",
+ 		.data = &exynos7_ufs_phy,
+ 	}, {
++		.compatible = "samsung,exynos990-ufs-phy",
++		.data = &exynos990_ufs_phy,
++	}, {
+ 		.compatible = "samsung,exynosautov9-ufs-phy",
+ 		.data = &exynosautov9_ufs_phy,
+ 	}, {

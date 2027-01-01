@@ -32,7 +32,7 @@ fastboot flash boot ./boot-c2s-mainline.img
 
 # restore stock boot image:
 fastboot oem disable-mainline-quirks
-fastboot flash boot /home/mf/Desktop/stock-boot.img
+fastboot flash boot /path/to/stock-boot.img
 ```
 
 ## Boot command line (baked into DTB chosen.bootargs and/or passed by LK3RD)
@@ -49,7 +49,7 @@ host as `/dev/ttyACM*`) and `console=tty0`. pmOS initramfs enters debug shell on
 ## Repacking a boot image
 
 ```sh
-cd /home/mf/projects/c2s-mainline
+cd ~/projects/c2s-mainline
 # artifacts/boot-unpacked/ holds the working kernel, ramdisk, dtb, header.json, id
 cp linux/arch/arm64/boot/dts/exynos/exynos990-c2s.dtb artifacts/boot-unpacked/dtb
 python3 scripts/bootimg.py pack artifacts/boot-unpacked /tmp/boot-c2s-test.img

@@ -5088,7 +5088,7 @@
 +		};
 +
 +		system-controller@15860000 {
-+			compatible = "samsung,exynos990-pmu", "samsung,exynos7-pmu";
++			compatible = "samsung,exynos990-pmu", "samsung,exynos7-pmu", "syscon";
 +			reg = <0x15860000 0x10000>;
 +			ranges = <0x00 0x15860000 0x10000>;
 +			#address-cells = <0x01>;

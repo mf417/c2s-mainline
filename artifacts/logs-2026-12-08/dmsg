@@ -2484,8 +2484,8 @@
 [    4.147072] probe of 3-0056 with driver wacom_w9000 returned 0 after 213310 usecs
 [    4.148704] initcall init_module+0x0/0xfd0 [wacom_w9000] returned 0 after 196852 usecs
 [    4.402416] [pmOS-rd]:   Setting up USB gadget through configfs
-[    4.420032] configfs-gadget.g1 gadget.0: HOST MAC b2:29:33:48:14:44
-[    4.434843] configfs-gadget.g1 gadget.0: MAC fe:68:f4:8a:84:d6
+[    4.420032] configfs-gadget.g1 gadget.0: HOST MAC 02:00:00:00:00:01
+[    4.434843] configfs-gadget.g1 gadget.0: MAC 02:00:00:00:00:02
 [    4.505239] probe of gadget.0 with driver configfs-gadget.g1 returned 0 after 85671 usecs
 [    4.553552] [pmOS-rd]: Trying to start server with parameters: Server IP addr: 172.16.42.1:67, client IP addr: 172.16.42.2, interface: usb0
 [    4.566907] [pmOS-rd]: Entering debug shell
@@ -2511,13 +2511,13 @@
 [   29.080062] [pmOS-rd]: resize2fs 1.47.4 (6-Mar-2025)
 [   29.082045] [pmOS-rd]: Please run 'e2fsck -f /dev/loop0p2' first.
 [   29.085362] [pmOS-rd]: Mount root partition (/dev/loop0p2) to /sysroot (read-write) with options 
-[   29.134764] EXT4-fs (loop0p2): mounted filesystem 11650abe-76c4-44e4-8bf0-935ececabd24 r/w with ordered data mode. Quota mode: none.
+[   29.134764] EXT4-fs (loop0p2): mounted filesystem 00000000-0000-0000-0000-000000000000 r/w with ordered data mode. Quota mode: none.
 [   29.150611] [pmOS-rd]: Switching root
 [   29.181311] syslogd exiting
 [   29.271088] systemd[1]: Failed to find module 'autofs4'
 [   29.636283] systemd[1]: systemd 262 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF +XKBCOMMON -UTMP +LIBARCHIVE)
 [   29.637248] systemd[1]: Detected architecture arm64.
-[   29.656680] systemd[1]: Hostname set to <n20u>.
+[   29.656680] systemd[1]: Hostname set to <c2s>.
 [   29.723620] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
 [   30.114275] systemd[1]: /usr/lib/systemd/system/avahi-daemon.socket:22: ListenStream= references a path below legacy directory /var/run/, updating /var/run/avahi-daemon/socket → /run/avahi-daemon/socket; please update the unit file accordingly.
 [   30.172672] systemd[1]: Queued start job for default target Graphical Interface.
@@ -2527,7 +2527,7 @@
 [   30.223058] systemd[1]: Created slice User and Session Slice.
 [   30.233777] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
 [   30.243288] systemd[1]: Starting of Arbitrary Executable File Formats File System Automount Point unsupported.
-[   30.254808] systemd[1]: Expecting device /dev/disk/by-uuid/FC6A-AF28...
+[   30.254808] systemd[1]: Expecting device /dev/disk/by-uuid/0000-0000...
 [   30.261096] systemd[1]: Reached target Local dm-clone Devices.
 [   30.264784] systemd[1]: Reached target Login Prompts.
 [   30.268532] systemd[1]: Reached target Image Downloads.
@@ -2597,7 +2597,7 @@
 [   30.747871] systemd[1]: Starting Coldplug All udev Devices...
 [   30.760353] systemd[1]: Starting Virtual Console Setup...
 [   30.760439] systemd-journald[665]: Collecting audit messages is disabled.
-[   30.791899] EXT4-fs (loop0p2): re-mounted 11650abe-76c4-44e4-8bf0-935ececabd24.
+[   30.791899] EXT4-fs (loop0p2): re-mounted 00000000-0000-0000-0000-000000000000.
 [   30.836655] systemd[1]: Mounted Huge Pages File System.
 [   30.861358] systemd[1]: Mounted POSIX Message Queue File System.
 [   30.895430] systemd[1]: Mounted Kernel Trace File System.

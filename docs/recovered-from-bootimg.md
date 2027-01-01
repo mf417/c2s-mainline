@@ -8,7 +8,7 @@ It is an **Android boot image v2** (`header_version=2`, page 2048, header_size 1
 
 | Part | Size | Notes |
 |------|------|-------|
-| kernel | 32,131,080 | arm64 raw `Image`, `Linux 7.4.0-rc1-g9397a7287f31-dirty #160 SMP PREEMPT Tue Dec 8 05:26:14 UTC 2026`, built with Ubuntu clang 18.1.3 on a GitHub Codespace (`codespace@codespaces-bbd305`) |
+| kernel | 32,131,080 | arm64 raw `Image`, `Linux 7.4.0-rc1-g9397a7287f31-dirty #160 SMP PREEMPT Tue Dec 8 05:26:14 UTC 2026`, built with Ubuntu clang 18.1.3 on a GitHub Codespace |
 | ramdisk | 16,624,900 | zstd-compressed cpio — pmOS initramfs (version 3.12.5-r0) |
 | dtb | 107,061 | **full c2s device tree** (6309-line decompiled DTS) |
 

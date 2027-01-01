@@ -2,7 +2,7 @@ device
 [   30.747871] systemd[1]: Starting Coldplug All udev Devices...
 [   30.760353] systemd[1]: Starting Virtual Console Setup...
 [   30.760439] systemd-journald[665]: Collecting audit messages is disabled.
-[   30.791899] EXT4-fs (loop0p2): re-mounted 11650abe-76c4-44e4-8bf0-935ececabd24.
+[   30.791899] EXT4-fs (loop0p2): re-mounted 00000000-0000-0000-0000-000000000000.
 [   30.836655] systemd[1]: Mounted Huge Pages File System.
 [   30.861358] systemd[1]: Mounted POSIX Message Queue File System.
 [   30.895430] systemd[1]: Mounted Kernel Trace File System.

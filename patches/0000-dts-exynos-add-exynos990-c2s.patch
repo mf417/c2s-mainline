@@ -4500,8 +4500,8 @@
 +				dr_mode = "peripheral";
 +				interrupts = <0x00 0x136 0x04>;
 +				maximum-speed = "super-speed";
-+				phys = <0x89 0x00>;
-+				phy-names = "usb2-phy";
++				phys = <0x89 0x00 0x89 0x01>;
++				phy-names = "usb2-phy", "usb3-phy";
 +				snps,dis-u2-freeclk-exists-quirk;
 +				snps,quirk-frame-length-adjustment = <0x20>;
 +				snps,ref-clock-period-ns = <0x19>;

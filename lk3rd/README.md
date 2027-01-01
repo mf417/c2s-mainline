@@ -20,3 +20,12 @@ How to (re)flash LK3RD without touching the mainline boot image at +2MB:
   or from Download mode (flashes only the first 2 MB of the PIT BOOT partition):
     sudo heimdall flash --BOOT lk3rd/lk3rd-c2s-oct15.img
     fastboot oem enable-mainline-quirks     # persistent storage is in the lk3rd 2 MB
+
+## Fork with the fix
+
+Fork: https://github.com/mf417/lk3rd (branch `dev`, commit "mainline_boot: keep DTB
+/chosen/bootargs when boot image cmdline is empty").
+`lk3rd-c2s-fixed.img` is built from that fork for c2s with the c2s-mainline
+toolchain (same mkbootimg parameters as upstream release builds, kernel_size 0x97948,
+sha256 49a565d792236cbdc628df9b66f462ebfc492b15b9102776e26300741b0d119e).
+Flash with `fastboot flash lk3rd lk3rd/lk3rd-c2s-fixed.img` (or heimdall --BOOT).

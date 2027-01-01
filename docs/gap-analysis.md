@@ -129,3 +129,21 @@ upstream style with c2s-only values from the recovered tree.
   release string (`7.4.0-rc1-g9397a7287f31-dirty`), so modules of our new kernel
   (`7.4.0-rc1`) cannot autoload (`modprobe: FATAL: Module ... not found`), leaving
   `18500000.gpu` without driver (genpd sync_state pending). Building panfrost in fixes it.
+
+## 0d. dmesg review after next boot (2027-01-01)
+
+* `WARN ... phy-exynos5-usbdrd.c:1180 exynos5_usbdrd_phy_xlate` — the 7.4-rc1
+  `exynos990_usbdrd_phy` drvdata only carries the UTMI cfg (no PIPE3 entry), so DT's
+  second phy (`usb3-phy`, index 1) hits `args[0] >= n_phy_cfg` and returns -ENODEV.
+  Workaround: DT usb@0 references only `usb2-phy` (USB 2.0 high-speed works). Proper
+  fix: port the PIPE3 cfg/init/tunes from the old 6.17 `USBDRD` branch.
+* `exynos-clkout: cannot match parent device` (-EINVAL): driver's compatible table
+  lacked `samsung,exynos990-pmu`; added (exynos5 variant).
+* `modprobe: FATAL: Module uinput not found` in initramfs: CONFIG_INPUT_UINPUT=y is
+  built-in, so uinput is actually available; the initramfs just tries to modprobe a
+  module file of the old kernel release. Harmless.
+* "AT" strings on the console are the host's ModemManager probing /dev/ttyACM0
+  (Linux host sees an ACM serial); not kernel output.
+* Still missing entirely (no mainline driver): max77705-muic typec/role-switch
+  (USB OTG role + proper host mode), DSI panel, HDMI/DP out, audio (codec/amp),
+  WiFi/BT, modem (Shannon), cameras.

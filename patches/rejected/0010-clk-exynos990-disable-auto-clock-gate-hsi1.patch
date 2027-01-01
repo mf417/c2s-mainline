@@ -1,0 +1,19 @@
+--- a/drivers/clk/samsung/clk-exynos990.c
++++ b/drivers/clk/samsung/clk-exynos990.c
+@@ -5368,7 +5368,15 @@
+ 	.sysreg_clk_regs = dcrg_memclk_sysreg,
+ 	.nr_sysreg_clk_regs = ARRAY_SIZE(dcrg_memclk_sysreg),
+ 	.clk_name	 = "bus",
+-	.auto_clock_gate = true,
++	/*
++	 * Keep DRCG/auto clock gating off on CMU_HSI1: the UFS host's AXI/bus
++	 * clock is not claimed by any Linux driver (left running by the
++	 * bootloader). Hardware auto-gating of the bus component makes the
++	 * first UFS access after an idle period fail with SYSTEM_BUS_FATAL_ERROR
++	 * (saved_err 0x20000, dl_err 0x80000100/0x80000800) and corrupts
++	 * in-flight data on loop0p2.
++	 */
++	.auto_clock_gate = false,
+ 	.gate_dbg_offset = EXYNOS990_GATE_DBG_OFFSET,
+ 	.option_offset	 = HSI1_CMU_HSI1_CONTROLLER_OPTION,
+ 	.drcg_offset	 = EXYNOS990_DRCG_EN_OFFSET,

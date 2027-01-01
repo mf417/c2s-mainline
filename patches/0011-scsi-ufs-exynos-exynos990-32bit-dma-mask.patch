@@ -1,0 +1,104 @@
+scsi: ufs: exynos: use a 32-bit DMA mask on Exynos990, disable WriteBooster
+
+The Exynos990 UFS controller reports 64-bit addressing (CAP.64AS) but its
+bus cannot reach descriptors/buffers above 4 GiB (DRAM at 0x880000000).
+Every transfer that touches such memory ends in SYSTEM_BUS_FATAL_ERROR
+(IS bit 17, saved_err 0x20000) with an invalid OCS, which then corrupts
+the loop-backed pmOS rootfs (EXT4 bitmap checksum errors) and panics.
+
+Implement ufs_hba_variant_ops.set_dma_mask for exynos ufs, forcing a
+32-bit DMA mask when EXYNOS_UFS_OPT_DMA_32BIT is set in the SoC drvdata,
+and enable that option for exynos990.  (Same approach as Samsung's
+downstream kernel / exynos9810 mainline patch.)
+
+Also give exynos990 its own drv_init that does not set
+UFSHCD_CAP_WB_EN: WriteBooster is not known-good on this controller and
+the known-good Dec-2026 build also kept wb_on=0.
+
+--- a/drivers/ufs/host/ufs-exynos.h
++++ b/drivers/ufs/host/ufs-exynos.h
+@@ -253,6 +253,7 @@
+ #define EXYNOS_UFS_OPT_TIMER_TICK_SELECT	BIT(7)
+ #define EXYNOS_UFS_OPT_NO_RX_SYNC_MASK		BIT(8)
+ #define EXYNOS_UFS_OPT_HCI_NEEDS_CORE_CLK	BIT(9)
++#define EXYNOS_UFS_OPT_DMA_32BIT		BIT(10)
+ };
+ 
+ #define for_each_ufs_rx_lane(ufs, i) \
+--- a/drivers/ufs/host/ufs-exynos.c
++++ b/drivers/ufs/host/ufs-exynos.c
+@@ -12,6 +12,7 @@
+ #include <crypto/aes.h>
+ #include <linux/arm-smccc.h>
+ #include <linux/clk.h>
++#include <linux/dma-mapping.h>
+ #include <linux/delay.h>
+ #include <linux/module.h>
+ #include <linux/of.h>
+@@ -229,6 +230,24 @@
+ 	return 0;
+ }
+ 
++static int exynos990_ufs_drv_init(struct exynos_ufs *ufs)
++{
++	struct ufs_hba *hba = ufs->hba;
++	u32 reg;
++
++	/* Disable WriteBooster on Exynos990 (causes UFS fatal errors) */
++	/* hba->caps |= UFSHCD_CAP_WB_EN; */
++
++	/* Enable clock gating and hibern8 */
++	hba->caps |= UFSHCD_CAP_CLK_GATING | UFSHCD_CAP_HIBERN8_WITH_CLK_GATING;
++
++	/* set ACG to be controlled by UFS_ACG_DISABLE */
++	reg = hci_readl(ufs, HCI_IOP_ACG_DISABLE);
++	hci_writel(ufs, reg & (~HCI_IOP_ACG_DISABLE_EN), HCI_IOP_ACG_DISABLE);
++
++	return exynos_ufs_shareability(ufs);
++}
++
+ static int gs101_ufs_drv_init(struct exynos_ufs *ufs)
+ {
+ 	struct ufs_hba *hba = ufs->hba;
+@@ -2305,8 +2324,28 @@
+ 	return 0;
+ }
+ 
++/*
++ * Some Exynos UFS controllers (e.g. Exynos990) report 64-bit addressing
++ * (CAP.64AS) but their bus cannot reach descriptors/buffers located above
++ * 4 GiB (DRAM at 0x880000000).  Every such transfer ends in a System Bus
++ * Fatal Error (IS bit 17) with an invalid OCS.  Use a 32-bit DMA mask on
++ * those SoCs, like Samsung's downstream kernel does.
++ */
++static int exynos_ufs_set_dma_mask(struct ufs_hba *hba)
++{
++	struct exynos_ufs *ufs = ufshcd_get_variant(hba);
++
++	if (!(ufs->opts & EXYNOS_UFS_OPT_DMA_32BIT) &&
++	    (hba->capabilities & MASK_64_ADDRESSING_SUPPORT) &&
++	    !dma_set_mask_and_coherent(hba->dev, DMA_BIT_MASK(64)))
++		return 0;
++
++	return dma_set_mask_and_coherent(hba->dev, DMA_BIT_MASK(32));
++}
++
+ static const struct ufs_hba_variant_ops ufs_hba_exynos_ops = {
+ 	.name				= "exynos_ufs",
++	.set_dma_mask			= exynos_ufs_set_dma_mask,
+ 	.init				= exynos_ufs_init,
+ 	.exit				= exynos_ufs_exit,
+ 	.hce_enable_notify		= exynos_ufs_hce_enable_notify,
+@@ -2479,9 +2518,10 @@
+ 				  UFSHCD_QUIRK_SKIP_DEF_UNIPRO_TIMEOUT_SETTING,
+ 	.opts			= EXYNOS_UFS_OPT_SKIP_CONFIG_PHY_ATTR |
+ 				  EXYNOS_UFS_OPT_UFSPR_SECURE |
+-				  EXYNOS_UFS_OPT_TIMER_TICK_SELECT,
++				  EXYNOS_UFS_OPT_TIMER_TICK_SELECT |
++				  EXYNOS_UFS_OPT_DMA_32BIT,
+ 	.iocc_mask		= UFS_EXYNOS990_SHARABLE,
+-	.drv_init		= gs101_ufs_drv_init,
++	.drv_init		= exynos990_ufs_drv_init,
+ 	.pre_link		= exynos990_ufs_pre_link,
+ 	.post_link		= exynos990_ufs_post_link,
+ 	.pre_pwr_change		= gs101_ufs_pre_pwr_change,

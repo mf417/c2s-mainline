@@ -5,25 +5,34 @@ Status legend: **[P0]** blocks booting pmOS, **[P1]** major feature missing,
 
 ## P0 — must fix
 
-- **UFS fatal error / hang when booting the pmOS rootfs** (`pmos_continue_boot`).
-  - Log: `loop0p2` mounts OK (UUID `11650abe-…`), then right after
-    `Switching root`:
-    `exynos-ufshc 13100000.ufs: ufshcd_check_errors: saved_err 0x2000000 saved_uic_err 0x8`
-    (`0x8` = `UFSHCD_UIC_NL_ERROR`), `ufshcd_err_handler started; HBA state eh_fatal`,
-    `ufshcd_abort` on several tags, `scheduled reset`, then
-    `EXT4-fs error (device loop0p2) … deleted inode referenced`,
-    `Kernel panic - not syncing: Attempted to kill init!`.
-  - The old working kernel (2026-12-08) only had a recoverable `saved_err 0x4
-    saved_uic_err 0x40` (PA generic) at 1.7 s and then booted to GNOME fine.
-  - Plain reads tested OK on the debug shell (`dd` 512 MB from sda26/sda32 at
-    ~1.7 GB/s, `blkid` fine), so the trigger is likely the direct-io/write path of
-    the loop-backed rootfs (initramfs uses `losetup --direct-io=on -Pf` on
-    `/dev/sda32`, which contains the pmOS rootfs GPT image).
-  - Suspects in 7.4-rc1's exynos-ufs / samsung-ufs-phy changes that arrived after
-    the 2026-12-08 build: new `phy_power_on/off` + `phy_notify_state`
-    (`PHY_UFS_HIBERN8_ENTER/EXIT`) path, `.negotiate_pwr_mode` vop, Auto v9 PCS
-    patches, `EXYNOS_UFS_OPT_*` changes. Next: bisect/compare against the
-    2026-12-08 driver state, test write/direct-io stress on `/dev/sda32`.
+- ~~UFS fatal error / hang when booting the pmOS rootfs~~ — **FIXED 2027-01-01**
+  (image `boot-c2s.img` sha256
+  `a9e5d88ec3b30f8651b41a3ef9a2e4c3cd7407ab5f2970f30b0c5b2eacf87457`,
+  kernel `#16`).
+  - Root cause: Exynos990 UFS reports 64-bit addressing (`CAP.64AS`) but the
+    controller's bus cannot reach descriptors/buffers above 4 GiB (DRAM at
+    `0x880000000`).  With the default 64-bit DMA mask the UTRL/UTRD and PRDT
+    buffers landed at `0x8_895ca000`, and any transfer touching them ended in
+    `SYSTEM_BUS_FATAL_ERROR` (`saved_err 0x20000`, IS bit 17) + UniPro DL
+    errors (`dl_err 0x80000100/0x80000800`), corrupting the loop-backed ext4
+    rootfs (`bad block bitmap checksum`, journal checksum errors) and hanging
+    boot in `pmos_continue_boot`.
+  - Fix: implement `ufs_hba_variant_ops.set_dma_mask` in `ufs-exynos.c` and
+    force a 32-bit DMA mask on Exynos990 (`EXYNOS_UFS_OPT_DMA_32BIT`), see
+    `patches/0011-scsi-ufs-exynos-exynos990-32bit-dma-mask.patch`.  Also set
+    `wb_on=0` (no `UFSHCD_CAP_WB_EN`) via an exynos990-specific `drv_init`,
+    matching the known-good Dec-2026 build.
+  - Verified: `e2fsck -f -y /dev/loop0p2` repaired the rootfs (journal + block
+    bitmaps) with zero `ufshcd_check_errors`; mount rw + 64 MB `urandom` write
+    at ~201 MB/s + umount clean, zero UFS errors; `pmos_continue_boot` then
+    switches root and the phone boots into postmarketOS rootfs (sshd reachable
+    over USB networking: OpenSSH_10.5 banner on `172.16.42.1:22`, ARP MAC
+    `26:06:4d:84:52:94`).  The mainline debug console (`ttyGS0` / host
+    `ttyACM*`) disappears once the rootfs USB gadget takes over.
+  - Ruled out along the way: HSI1 clock auto-gating/DRCG (`clk_ignore_unused`,
+    manual hsi1 gate ops), WriteBooster alone, `clkgate_enable=0`, HIBERN8
+    (never entered).  Raw dd to `/dev/sda29` never failed; the rootfs loop
+    direct-io path did, because its buffers happened to land above 4 GiB.
 - **`reboot` hangs**: typing `reboot` in the debug shell does not restart the
   phone (hung after some messages). Check `syscon-reboot` path
   (`15860000.system-controller:syscon-reboot`, `pmu_system_controller`) /

@@ -10,6 +10,18 @@ original developer (Sota4Ever / Denzeel Oliva) stopped.
 Target device: **Samsung Galaxy Note 20 Ultra 5G / 4G** (`c2s` / `c2slte`,
 SM-N985F / SM-N986B), SoC Exynos 990 (`samsung,exynos990`).
 
+## Current status (2027-01-01)
+
+- Kernel `7.4.0-rc1` (foroughi@417) boots the Samsung Galaxy Note 20 Ultra and
+  reaches the postmarketOS rootfs (sshd reachable over USB networking;
+  `pmos.debug-shell` gives a `ttyGS0` serial debug shell).
+- Latest working image: `artifacts/boot-c2s.img`, sha256
+  `a9e5d88ec3b30f8651b41a3ef9a2e4c3cd7407ab5f2970f30b0c5b2eacf87457`.
+- UFS fixed: Exynos990 UFS needs a 32-bit DMA mask (descriptors above 4 GiB
+  caused `SYSTEM_BUS_FATAL_ERROR`); see
+  `patches/0011-scsi-ufs-exynos-exynos990-32bit-dma-mask.patch` and
+  `docs/TODO.md` for details and remaining issues.
+
 ## Docs
 
 - **[docs/TODO.md](docs/TODO.md)** — what is broken / missing and what to fix next (P0/P1/P2).

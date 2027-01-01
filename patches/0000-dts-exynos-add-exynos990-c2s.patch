@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/arch/arm64/boot/dts/exynos/exynos990-c2s.dts
-@@ -0,0 +1,6309 @@
+@@ -0,0 +1,6308 @@
 +/dts-v1/;
 +
 +/ {
@@ -4494,8 +4494,7 @@
 +			usb@0 {
 +				compatible = "snps,dwc3";
 +				reg = <0x00 0x10000>;
-+				dr_mode = "otg";
-+				usb-role-switch;
++				dr_mode = "peripheral";
 +				interrupts = <0x00 0x136 0x04>;
 +				maximum-speed = "super-speed";
 +				phys = <0x89 0x00 0x89 0x01>;

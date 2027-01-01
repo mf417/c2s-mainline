@@ -30,6 +30,17 @@ Still missing (not available on any public branch; need to be written/adapted):
 Not needed: `samsung,exynos990-pmu-intr-gen`, `samsung,exynos990-dtzpc` and other
 inert DT nodes had no driver in the working kernel either (no trace in its dmesg).
 
+
+## 0b. USB gadget / ttyACM0 workaround (2026-12-31)
+
+Without an MUIC/typec driver (`CONFIG_TYPEC_MAX77705_MUIC`, missing from the public
+tree), the DWC3 node had `dr_mode = "otg"` + `usb-role-switch` with no role-switch
+provider, so no UDC was registered and the pmOS initramfs could not bring up the USB
+gadget -> no `/dev/ttyACM0` on the host. Temporary DTS workaround in
+`exynos990-c2s.dts`: `dr_mode = "peripheral"` and `usb-role-switch` removed, so DWC3
+registers the gadget UDC directly. Proper fix = port the `max77705-muic` typec driver
+(working kernel: "role switch present, VBUS supply present").
+
 ## 1. Kernel config delta (`olddefconfig` drops 3 real symbols)
 
 Comparing `artifacts/config-9397a7287f31` with `make olddefconfig` output on the current

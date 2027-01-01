@@ -1,6 +1,6 @@
 --- /dev/null
 +++ b/arch/arm64/boot/dts/exynos/exynos990-c2s.dts
-@@ -0,0 +1,6308 @@
+@@ -0,0 +1,6311 @@
 +/dts-v1/;
 +
 +/ {
@@ -544,6 +544,7 @@
 +						regulator-name = "ldo10m";
 +						regulator-min-microvolt = <0xaae60>;
 +						regulator-max-microvolt = <0x10c8e0>;
++						regulator-always-on;
 +						regulator-ramp-delay = <0x2ee0>;
 +						phandle = <0x84>;
 +					};
@@ -552,6 +553,7 @@
 +						regulator-name = "ldo11m";
 +						regulator-min-microvolt = <0x186a00>;
 +						regulator-max-microvolt = <0x1dc130>;
++						regulator-always-on;
 +						regulator-ramp-delay = <0x2ee0>;
 +						phandle = <0x85>;
 +					};
@@ -560,6 +562,7 @@
 +						regulator-name = "avdd33_usb20";
 +						regulator-min-microvolt = <0x19f0a0>;
 +						regulator-max-microvolt = <0x331df0>;
++						regulator-always-on;
 +						regulator-ramp-delay = <0x2ee0>;
 +						phandle = <0x86>;
 +					};

@@ -16,15 +16,13 @@ toolchain/              gcc-aarch64-linux-gnu 14.2 extracted locally from Debian
                         packages (no root needed): use scripts/env.sh
 sexynos990-ver7.4-rc1.tar.gz   original snapshot (264 MB, can be removed later)
 artifacts/
-  boot-c2s-mainline.img        last working boot image (built 2026-12-08, dev)
-  boot-unpacked/               unpacked kernel / ramdisk / dtb / header.json / id
-  kernel-9397a7287f31.Image    working mainline Image (7.4.0-rc1-g9397a7287f31-dirty)
+  boot-c2s.img                 **the single flashable image** (rebuilt by scripts/build_bootimg.sh)
+  boot-unpacked/               ramdisk + header.json/id (+ kernel/dtb copies)
+  kernel-9397a7287f31.Image    original working mainline Image (7.4.0-rc1-g9397a7287f31-dirty)
   ramdisk-9397a7287f31.img     pmOS initramfs (zstd cpio)
   c2s.dtb / c2s.dts            recovered working device tree (decompiled from boot image)
   config-9397a7287f31          recovered kernel config (IKCONFIG)
-  logs-2026-12-08/             dmesg, journal, regulator summary, cmd from the last boot
-  boot-c2s-new.img             rebuilt 2026-12-31: new Image (gcc 14.2, +UFS/PHY/s6sy79a
-                               patches) + same pmOS ramdisk + recovered c2s DTB
+  logs-2026-12-08/             sanitized dmesg/journal/regulator summary from the last dev boot
   CHECKSUMS.sha256
 scripts/
   bootimg.py                   unpack/repack Android boot v2 image (verified roundtrip)
@@ -104,15 +102,18 @@ The phone boots via LK3RD (`lk3rd-c2s.img`, flashed on the boot partition with
 `fastboot` after enabling mainline quirks). The boot image is Android boot v2:
 kernel (arm64 raw Image) + ramdisk (zstd cpio) + dtb section.
 
+Single flashable output: **`artifacts/boot-c2s.img`**
+
 ```sh
-# artifacts/boot-unpacked already contains kernel, ramdisk, dtb, header.json, id
-cp linux/arch/arm64/boot/dts/exynos/exynos990-c2s.dtb artifacts/boot-unpacked/dtb
-python3 scripts/bootimg.py pack artifacts/boot-unpacked /tmp/boot-c2s-new.img
+cd ~/projects/c2s-mainline/linux && . ../scripts/env.sh
+make -j8 Image dtbs
+cd .. && sh scripts/build_bootimg.sh     # packs boot-unpacked + new Image + dtb -> artifacts/boot-c2s.img
 # verify, then flash (see docs/boot-chain-and-flash.md)
 ```
 
-`scripts/bootimg.py unpack`/`pack` was verified to reproduce the original
-`boot-c2s-mainline.img` byte-identically (md5 `353d8a88b2884187ce418d75b4c8f027`).
+`scripts/bootimg.py unpack`/`pack` was verified to reproduce the developer's original
+boot image byte-identically (md5 `353d8a88b2884187ce418d75b4c8f027`; that original is
+kept on Desktop/c2s-mainline, its kernel/ramdisk/dtb are in `artifacts/`).
 
 ## Next steps
 

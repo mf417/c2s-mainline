@@ -111,3 +111,21 @@ upstream style with c2s-only values from the recovered tree.
 - pmOS initramfs line "Initramfs unpacking failed: invalid magic at start of
   compressed archive" but pmOS stage 1/2 still ran (kernel's own initramfs parser
   refusing zstd, pmOS initrd handled by bootloader/rootfs path) — likely harmless.
+
+## 0c. 7.4-rc1 driver/DT mismatches found while booting (2027-01-01)
+
+* PMU node: current `syscon_node_to_regmap()` only creates a regmap when the node has
+  `"syscon"` in compatible (drivers/mfd/syscon.c: `of_device_is_compatible(np, "syscon")`),
+  otherwise it returns -EPROBE_DEFER forever. The recovered DTS had
+  `"samsung,exynos990-pmu", "samsung,exynos7-pmu"` only -> exynos-pmu deferred, cascading
+  deferrals (usbdrd PHY, dwc3, UFS PHY/host, watchdogs, pmdomain) -> no UDC/gadget.
+  Fix: add `"syscon"` to the PMU compatible (matches upstream exynos990.dtsi).
+* USB PHY analog rails: 7.4-rc1 `phy-exynos5-usbdrd` only claims `"vbus"`, `"vbus-boost"`
+  regulators, so the DT supplies `avdd085/avdd18/avdd33` (ldo10m, ldo11m, avdd33_usb20)
+  are never referenced. `regulator_init_complete_work` (runs 30 s after late_initcall)
+  disables them -> USB dies ~30 s after boot and `ttyACM0` disappears.
+  Fix: mark ldo10m, ldo11m, avdd33_usb20 `regulator-always-on` in c2s DTS.
+* `CONFIG_DRM_PANFROST=y` instead of `=m`: the initramfs modules dir is built for the old
+  release string (`7.4.0-rc1-g9397a7287f31-dirty`), so modules of our new kernel
+  (`7.4.0-rc1`) cannot autoload (`modprobe: FATAL: Module ... not found`), leaving
+  `18500000.gpu` without driver (genpd sync_state pending). Building panfrost in fixes it.

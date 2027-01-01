@@ -10,6 +10,16 @@ original developer (Sota4Ever / Denzeel Oliva) stopped.
 Target device: **Samsung Galaxy Note 20 Ultra 5G / 4G** (`c2s` / `c2slte`,
 SM-N985F / SM-N986B), SoC Exynos 990 (`samsung,exynos990`).
 
+## Docs
+
+- **[docs/TODO.md](docs/TODO.md)** — what is broken / missing and what to fix next (P0/P1/P2).
+- **[docs/install.md](docs/install.md)** — simple guide: stock ROM → mainline boot image,
+  and building/flashing the postmarketOS rootfs.
+- [docs/boot-chain-and-flash.md](docs/boot-chain-and-flash.md) — boot chain & flashing details.
+- [docs/gap-analysis.md](docs/gap-analysis.md) — tree vs last working kernel, dmesg reviews.
+- [docs/recovered-from-bootimg.md](docs/recovered-from-bootimg.md) — what was recovered from the boot image.
+- [docs/repo-audit.md](docs/repo-audit.md) — audit of upstream Sota4Ever repo.
+
 ## Layout
 
 ```

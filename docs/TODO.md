@@ -33,6 +33,28 @@ Status legend: **[P0]** blocks booting pmOS, **[P1]** major feature missing,
     manual hsi1 gate ops), WriteBooster alone, `clkgate_enable=0`, HIBERN8
     (never entered).  Raw dd to `/dev/sda29` never failed; the rootfs loop
     direct-io path did, because its buffers happened to land above 4 GiB.
+- ~~Volume keys do not work in the graphical environment~~ — **FIXED 2027-01-01**
+  in kernel `#17` (`artifacts/boot-c2s.img` sha256
+  `5ab51bc237b0d44ee73b612a35b353d4c77e9396a74d363836e73413663bc455`).
+  Root cause: the recovered `.config` had `# CONFIG_KEYBOARD_GPIO is not
+  set`, so the `gpio-keys` driver never probed and the DTS `gpio-keys` node
+  (power + `KEY_VOLUMEUP`/`KEY_VOLUMEDOWN`) produced no input events.  Enabled
+  `CONFIG_KEYBOARD_GPIO=y` (and confirm with `cat /proc/bus/input/devices`
+  that a `gpio-keys` device exists).  Note: real volume *control* in GNOME
+  still needs an ALSA sound card, and the audio codec driver is not ported yet
+  (P1 below), so the volume OSD/sound may remain inactive until audio works.
+- **Modem / SIM not recognised**: mainline has no driver for the integrated
+  Samsung Shannon modem (Exynos Modem 5123 in Exynos990) and no
+  `CONFIG_TYPEC_MAX77705_MUIC` driver in this tree.  The USIM interface sits
+  behind the modem (CP), so both the modem and the SIM depend on porting the
+  modem IPC driver (downstream `modem_v1`/`cpif`, shared-memory + mailbox,
+  `drivers/soc/samsung/...`) and a userspace client (libsamsung-ipc/cbd),
+  plus the MAX77705 MUIC/Type-C driver for USB role switching/OTG.  The
+  Dec-2026 known-good config had `CONFIG_TYPEC_MAX77705_MUIC=y` but that
+  driver is absent from this branch; a modern mainline-style MAX77705 USB mux
+  driver exists in `krazey/common` (`drivers/mux/max77705.c`) as a porting
+  reference.  Needs a dedicated multi-step port; not a config toggle.
+
 - **`reboot` hangs**: typing `reboot` in the debug shell does not restart the
   phone (hung after some messages). Check `syscon-reboot` path
   (`15860000.system-controller:syscon-reboot`, `pmu_system_controller`) /

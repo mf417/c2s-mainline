@@ -16,7 +16,9 @@ SM-N985F / SM-N986B), SoC Exynos 990 (`samsung,exynos990`).
   reaches the postmarketOS rootfs (sshd reachable over USB networking;
   `pmos.debug-shell` gives a `ttyGS0` serial debug shell).
 - Latest working image: `artifacts/boot-c2s.img`, sha256
-  `a9e5d88ec3b30f8651b41a3ef9a2e4c3cd7407ab5f2970f30b0c5b2eacf87457`.
+  `5ab51bc237b0d44ee73b612a35b353d4c77e9396a74d363836e73413663bc455`.
+- Kernel input: `CONFIG_KEYBOARD_GPIO=y` added so the DTS `gpio-keys` node
+  (power/volume keys) probes; modem/SIM still need a Shannon/CP driver port.
 - UFS fixed: Exynos990 UFS needs a 32-bit DMA mask (descriptors above 4 GiB
   caused `SYSTEM_BUS_FATAL_ERROR`); see
   `patches/0011-scsi-ufs-exynos-exynos990-32bit-dma-mask.patch` and

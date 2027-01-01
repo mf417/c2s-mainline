@@ -1,5 +1,9 @@
 # c2s-mainline — Samsung Galaxy Note 20 Ultra (Exynos 990) mainline Linux
 
+> **Fork of [Sota4Ever/sexynos990-mainline](https://github.com/Sota4Ever/sexynos990-mainline)**
+> (`ver7.4-rc1`, Linux 7.4-rc1 mainline for Exynos 990). The upstream project is still
+> active — this fork focuses on the Galaxy Note 20 Ultra (`c2s`/`c2slte`) port.
+
 Working project directory for continuing mainline-Linux-on-c2s work after the
 original developer (Sota4Ever / Denzeel Oliva) stopped.
 

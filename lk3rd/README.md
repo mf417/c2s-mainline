@@ -29,3 +29,5 @@ Fork: https://github.com/mf417/lk3rd (branch `dev`, commit "mainline_boot: keep 
 toolchain (same mkbootimg parameters as upstream release builds, kernel_size 0x97948,
 sha256 49a565d792236cbdc628df9b66f462ebfc492b15b9102776e26300741b0d119e).
 Flash with `fastboot flash lk3rd lk3rd/lk3rd-c2s-fixed.img` (or heimdall --BOOT).
+Release with the fixed image: https://github.com/mf417/lk3rd/releases/tag/c2s-dtb-bootargs-2027-01-01
+(verified on the Note 20 Ultra: booted to the pmOS initramfs debug shell with the full DTB cmdline).

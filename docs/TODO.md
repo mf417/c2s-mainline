@@ -58,3 +58,22 @@ Status legend: **[P0]** blocks booting pmOS, **[P1]** major feature missing,
   on the host while using `picocom`.
 - `cpufreq: cpufreq_policy_online: CPUx: Running at unlisted initial frequency`
   messages at boot (cosmetic).
+
+## Progress log
+
+- **UFS write-after-idle regression (P0) — root cause narrowed & candidate fix built.**
+  Reproduced on-device from the initramfs debug shell: after ~10 s without UFS
+  traffic, the next *write* (e.g. `dd` to an ext4 file on `loop0p2`, or any write
+  after idle) fails with `saved_err=0x20000` (`SYSTEM_BUS_FATAL_ERROR`) plus
+  `dl_err 0x80000100/0x80000800`, several host resets, and in-flight data gets
+  corrupted (`EXT4-fs: bad block bitmap checksum` / `deleted inode referenced`).
+  Plain reads (even 1.3 GB/s) are always fine; writes are fine while the link is
+  busy. Not caused by UFS runtime PM (`runtime_status` stays active, clocks stay
+  on), not by AHIT (`auto_hibern8` unsupported), not by `clkgate_enable` sysfs
+  (disabling it doesn't help), not by CPU idle (busy loop during idle still fails).
+  Toolchain of the working Dec-8 build was Clang 18 (ours is GCC 14) and the tree
+  moved since; the `clk-exynos990` auto clock-gate/DRCG commit (Dec-11) enables
+  hardware auto-gating on CMU_HSI1 (UFS clocks) — matches "first access after idle
+  breaks". **Test image built with `.auto_clock_gate = false` for all exynos990
+  CMUs (patch 0011)**: `boot-c2s.img` sha256
+  `56d43a7aaf87e42d187a1332f985c55465ee535f527a326de402912e7bc32b90`.
